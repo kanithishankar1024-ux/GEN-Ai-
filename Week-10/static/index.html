@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Experiment 10 - Model Comparison</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef4ff;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 650px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        textarea, input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        pre {
+            text-align: left;
+            white-space: pre-wrap;
+            background: #f1f1f1;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Transformer Model Comparison</h1>
+        <p>Compare BERT, DistilGPT-2 and Flan-T5</p>
+
+        <h3>BERT Sentence (use [MASK])</h3>
+        <textarea id="bertText">The data structure that uses LIFO order is a [MASK].</textarea>
+
+        <h3>Question or Sentence</h3>
+        <textarea id="text">Which data structure uses LIFO order?</textarea>
+
+        <h3>Optional Context</h3>
+        <input id="context" placeholder="Enter optional context">
+
+        <br>
+        <button onclick="compareModels()">Compare Models</button>
+        <button onclick="runGolden()">Run Golden Test</button>
+
+        <h3>Results</h3>
+        <pre id="result">Results will appear here...</pre>
+    </div>
+
+    <script>
+        async function compareModels() {
+            const response = await fetch("/compare", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    bert_text: document.getElementById("bertText").value,
+                    text: document.getElementById("text").value,
+                    context: document.getElementById("context").value
+                })
+            });
+
+            const data = await response.json();
+            document.getElementById("result").textContent =
+                JSON.stringify(data, null, 2);
+        }
+
+        async function runGolden() {
+            const response = await fetch("/golden");
+            const data = await response.json();
+
+            document.getElementById("result").textContent =
+                JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>
+python -m uvicorn app:app --reload
